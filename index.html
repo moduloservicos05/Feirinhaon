@@ -89,6 +89,12 @@ input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);b
 .nav{justify-content:center}.nav button{max-width:220px}
 }
 @media (min-width:1100px){.plist,.olist{grid-template-columns:repeat(3,1fr)}}
+.seg{display:flex;gap:6px;background:var(--line);border-radius:999px;padding:4px;margin:14px 0 10px}
+.seg button{flex:1;border:0;background:none;border-radius:999px;padding:10px;font-weight:700;color:var(--mute)}
+.seg button.on{background:var(--acc);color:var(--accink)}.seg button.on.up{background:var(--brand);color:#fff}
+.aviso{border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--warn);color:var(--warnink);font-weight:600}
+.aviso.ok{background:var(--okbg);color:var(--ok)}
+.btn.green{background:var(--brand);color:#fff}
 </style>
 </head>
 <body>
@@ -120,7 +126,8 @@ async function boot(){
   if(!data){C.err='Loja não encontrada. Confira o link.'}else{C.loja=data;document.title=data.nome;C.cat=data.produtos[0]?.categoria}
   render();if(tok)poll();return}
  const{data}=await db.auth.getSession();
- if(data.session){M='l';L.user=data.session.user;await loadPainel()}else render()}
+ const hs=location.hash;if(hs.includes('access_token')||hs.includes('error')){history.replaceState(null,'',location.pathname+location.search)}
+ if(data.session){M='l';L.user=data.session.user;await loadPainel();if(hs.includes('access_token'))say('E-mail confirmado! Bem-vindo.')}else{if(hs.includes('otp_expired')||hs.includes('access_denied')){M='l';L.mode='in';L.msg='O link expirou ou já foi usado. Entre com seu e-mail e senha, ou crie a conta de novo.'}render()}}
 
 /* ---------- CLIENTE ---------- */
 const cnt=()=>Object.values(C.cart).reduce((a,b)=>a+b,0);
@@ -163,16 +170,24 @@ function client(){if(C.err)return `<p class="empty">${E(C.err)}</p>`;if(!C.loja)
 
 /* ---------- LOJISTA ---------- */
 function home(){return `<div class="awn big" style="--c:var(--acc)"></div><div class="hero"><p class="logo">feirinha</p><h1>Sua barraquinha na internet.</h1><p class="lead">Monte o cardápio, receba pedidos e cobre no Pix, tudo num link só. Sem comissão sobre as vendas.</p>
- <div class="acts" style="flex-direction:column"><button class="btn" onclick="M='l';render()"><span>Abrir minha feirinha</span></button></div></div>
+ <div class="acts" style="flex-direction:column"><button class="btn" onclick="M='l';L.mode='up';render()"><span>Abrir minha feirinha</span></button><button class="btn ghost" onclick="M='l';L.mode='in';render()"><span>Já tenho conta</span></button></div></div>
  <h2 style="font-size:17px;margin:28px 0 4px">Como funciona</h2><ol class="steps"><li><b>Cadastre seus produtos</b><small>Nome, preço e categoria. Leva uns 2 minutos.</small></li><li><b>Compartilhe seu link</b><small>Na bio do Instagram, no status e no WhatsApp.</small></li><li><b>Receba o pedido e o Pix</b><small>O cliente paga direto na sua conta.</small></li></ol>
  <p class="note">Cliente? Use o link que a loja te enviou.</p>`}
-function auth(){return `<div class="narrow"><button class="btn ghost sm" onclick="M='home';render()">Voltar</button><h2 style="margin:14px 0 4px">${L.mode==='in'?'Entrar':'Criar conta'}</h2>
- <label for="em">E-mail</label><input id="em" type="email" autocomplete="email"><label for="pw">Senha (mínimo 6 caracteres)</label><input id="pw" type="password" autocomplete="${L.mode==='in'?'current-password':'new-password'}">
- <div class="acts"><button class="btn sm" onclick="entrar()">${L.mode==='in'?'Entrar':'Criar conta'}</button><button class="btn ghost sm" onclick="L.mode=L.mode==='in'?'up':'in';render()">${L.mode==='in'?'Não tenho conta':'Já tenho conta'}</button></div></div>`}
-async function entrar(){const email=v('em'),password=v('pw');if(!email||password.length<6)return say('Informe e-mail e senha de 6+ caracteres.');
- const r=L.mode==='in'?await db.auth.signInWithPassword({email,password}):await db.auth.signUp({email,password});
- if(r.error)return say(r.error.message==='Invalid login credentials'?'E-mail ou senha incorretos.':r.error.message);
- if(!r.data.session)return say('Conta criada. Confirme pelo e-mail e depois entre.');
+function auth(){const up=L.mode==='up';
+ if(L.pend)return `<div class="narrow"><h2 style="margin:10px 0 8px">Confira seu e-mail</h2><div class="aviso ok" role="status">Conta criada! Enviamos um link de confirmação para <b>${E(L.pend)}</b>.</div><p>Abra o e-mail, toque no link e você volta para cá já logado. Se não achar, olhe o spam.</p><div class="acts"><button class="btn" onclick="L.pend='';L.mode='in';render()"><span>Já confirmei, quero entrar</span></button></div></div>`;
+ return `<div class="narrow"><button class="btn ghost sm" onclick="M='home';render()">Voltar</button>
+ <div class="seg"><button class="${!up?'on':''}" onclick="L.mode='in';L.msg='';render()">Entrar</button><button class="${up?'on up':''}" onclick="L.mode='up';L.msg='';render()">Criar conta</button></div>
+ <h2 style="margin:6px 0 2px">${up?'Crie sua conta':'Bem-vindo de volta'}</h2><p class="note">${up?'Use um e-mail que você acessa, porque vamos mandar um link de confirmação.':'Entre para ver seus pedidos e sua loja.'}</p>
+ ${L.msg?`<div class="aviso ${L.msgOk?'ok':''}" role="alert">${E(L.msg)}</div>`:''}
+ <label for="em">E-mail</label><input id="em" type="email" autocomplete="email" value="${E(L.em||'')}" oninput="L.em=this.value">
+ <label for="pw">Senha (mínimo 6 caracteres)</label><input id="pw" type="password" autocomplete="${up?'new-password':'current-password'}">
+ <div class="acts"><button class="btn ${up?'green':''}" onclick="entrar()"><span>${up?'Criar minha conta':'Entrar'}</span></button></div></div>`}
+async function entrar(){const email=v('em'),password=v('pw');L.em=email;L.msg='';L.msgOk=false;
+ if(!email||password.length<6){L.msg='Informe o e-mail e uma senha de 6 ou mais caracteres.';return render()}
+ const up=L.mode==='up',b=document.querySelector('.acts .btn');if(b)b.disabled=true;
+ const r=up?await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}):await db.auth.signInWithPassword({email,password});
+ if(r.error){const m=r.error.message;L.msg=m==='Invalid login credentials'?'E-mail ou senha incorretos.':m==='Email not confirmed'?'Confirme seu e-mail antes de entrar. Procure o link na caixa de entrada ou no spam.':m;return render()}
+ if(!r.data.session){if(up&&r.data.user&&r.data.user.identities&&r.data.user.identities.length===0){L.msg='Este e-mail já tem cadastro. Toque em Entrar.';return render()}L.pend=email;return render()}
  L.user=r.data.session.user;await loadPainel()}
 async function loadPainel(){const{data:lj}=await db.from('lojistas').select('*').eq('dono_id',L.user.id).maybeSingle();L.loja=lj;
  if(lj){await Promise.all([loadProds(),loadOrders()]);db.channel('ped').on('postgres_changes',{event:'INSERT',schema:'public',table:'pedidos',filter:'lojista_id=eq.'+lj.id},async()=>{await loadOrders();beep();say('Novo pedido!')}).subscribe()}
