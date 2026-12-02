@@ -72,6 +72,23 @@ input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);b
 .empty{text-align:center;color:var(--mute);padding:30px 10px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .toast{position:fixed;top:calc(10px + env(safe-area-inset-top,0));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:9;max-width:90%}
+.narrow{max-width:560px;margin:0 auto}
+.hero{max-width:680px}.hero .btn{max-width:380px}
+@media (min-width:760px){
+#app{max-width:1040px;padding:24px 32px calc(120px + env(safe-area-inset-bottom,0))}
+.awn{margin:-24px -32px 18px}.awn.big{height:120px}
+.hero{padding:36px 0 8px}.hero h1{font-size:44px}.lead{font-size:19px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.steps li{border:1px solid var(--line);border-radius:16px;padding:60px 16px 16px;background:var(--card)}
+.steps li::before{left:16px;top:16px}
+.shop{font-size:34px}
+.plist{display:grid;grid-template-columns:repeat(2,1fr);gap:0 36px}
+.olist{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;align-items:start}
+.olist .com{margin-bottom:0}
+.bar>*{max-width:560px}
+.nav{justify-content:center}.nav button{max-width:220px}
+}
+@media (min-width:1100px){.plist,.olist{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -113,7 +130,7 @@ function qty(id,d){C.cart[id]=Math.max(0,(C.cart[id]||0)+d);render()}
 function cMenu(){const l=C.loja,cats=[...new Set(l.produtos.map(p=>p.categoria))];
  return `<div class="awn" style="--c:${hue(C.slug)}"></div><h1 class="shop">${E(l.nome)}</h1><p class="note">${E(l.horario||'')}</p>
  <div class="tabs">${cats.map(c=>`<button class="${c===C.cat?'on':''}" onclick="go({cat:'${E(c)}'})">${E(c)}</button>`).join('')}</div>
- ${l.produtos.filter(p=>p.categoria===C.cat).map(p=>`<div class="it"><div class="l"><b>${E(p.nome)}</b><i></i><span>${R(p.preco)}</span></div><div class="s">${C.cart[p.id]?`<div class="step"><button aria-label="Tirar um" onclick="qty('${p.id}',-1)">−</button><span>${C.cart[p.id]}</span><button class="add" aria-label="Adicionar mais um" onclick="qty('${p.id}',1)">+</button></div>`:`<button class="btn ghost sm" onclick="qty('${p.id}',1)">Adicionar</button>`}</div></div>`).join('')||'<p class="empty">Nenhum produto disponível.</p>'}
+ <div class="plist">${l.produtos.filter(p=>p.categoria===C.cat).map(p=>`<div class="it"><div class="l"><b>${E(p.nome)}</b><i></i><span>${R(p.preco)}</span></div><div class="s">${C.cart[p.id]?`<div class="step"><button aria-label="Tirar um" onclick="qty('${p.id}',-1)">−</button><span>${C.cart[p.id]}</span><button class="add" aria-label="Adicionar mais um" onclick="qty('${p.id}',1)">+</button></div>`:`<button class="btn ghost sm" onclick="qty('${p.id}',1)">Adicionar</button>`}</div></div>`).join('')||'<p class="empty">Nenhum produto disponível.</p>'}</div>
  <p class="note" style="text-align:center;margin-top:28px">Loja criada na <a href="./">feirinha</a></p>
  ${cnt()?`<div class="bar"><button class="btn" onclick="go({step:'cart'})"><span>Ver sacola (${cnt()})</span><span>${R(sub())}</span></button></div>`:''}`}
 function cCart(){const l=C.loja;
@@ -142,16 +159,16 @@ function cTrack(){if(!V)return '<p class="empty">Carregando pedido…</p>';const
  ${!V.pago&&V.forma_pagamento==='cartao'&&l.link_cartao?`<div class="acts"><a class="btn sm" target="_blank" rel="noopener" href="${E(l.link_cartao)}">Pagar com cartão</a></div>`:''}
  <ul class="tl">${ST.map((s,k)=>`<li class="${k<i?'done':k===i?'now':''}"><i></i>${STN[s]}</li>`).join('')}</ul>
  <p class="note">Esta página atualiza sozinha. Guarde este link para acompanhar.</p>`}
-function client(){if(C.err)return `<p class="empty">${E(C.err)}</p>`;if(!C.loja)return '<p class="empty">Carregando…</p>';return {menu:cMenu,cart:cCart,track:cTrack}[C.step]()}
+function client(){if(C.err)return `<p class="empty">${E(C.err)}</p>`;if(!C.loja)return '<p class="empty">Carregando…</p>';const h={menu:cMenu,cart:cCart,track:cTrack}[C.step]();return C.step==='menu'?h:`<div class="narrow">${h}</div>`}
 
 /* ---------- LOJISTA ---------- */
 function home(){return `<div class="awn big" style="--c:var(--acc)"></div><div class="hero"><p class="logo">feirinha</p><h1>Sua barraquinha na internet.</h1><p class="lead">Monte o cardápio, receba pedidos e cobre no Pix, tudo num link só. Sem comissão sobre as vendas.</p>
- <div class="acts" style="flex-direction:column"><button class="btn" onclick="M='l';render()"><span>Abrir minha feirinha</span></button><a class="btn ghost" href="?loja=cozinha-da-lu"><span>Ver uma loja de exemplo</span></a></div></div>
+ <div class="acts" style="flex-direction:column"><button class="btn" onclick="M='l';render()"><span>Abrir minha feirinha</span></button></div></div>
  <h2 style="font-size:17px;margin:28px 0 4px">Como funciona</h2><ol class="steps"><li><b>Cadastre seus produtos</b><small>Nome, preço e categoria. Leva uns 2 minutos.</small></li><li><b>Compartilhe seu link</b><small>Na bio do Instagram, no status e no WhatsApp.</small></li><li><b>Receba o pedido e o Pix</b><small>O cliente paga direto na sua conta.</small></li></ol>
  <p class="note">Cliente? Use o link que a loja te enviou.</p>`}
-function auth(){return `<button class="btn ghost sm" onclick="M='home';render()">Voltar</button><h2 style="margin:14px 0 4px">${L.mode==='in'?'Entrar':'Criar conta'}</h2>
+function auth(){return `<div class="narrow"><button class="btn ghost sm" onclick="M='home';render()">Voltar</button><h2 style="margin:14px 0 4px">${L.mode==='in'?'Entrar':'Criar conta'}</h2>
  <label for="em">E-mail</label><input id="em" type="email" autocomplete="email"><label for="pw">Senha (mínimo 6 caracteres)</label><input id="pw" type="password" autocomplete="${L.mode==='in'?'current-password':'new-password'}">
- <div class="acts"><button class="btn sm" onclick="entrar()">${L.mode==='in'?'Entrar':'Criar conta'}</button><button class="btn ghost sm" onclick="L.mode=L.mode==='in'?'up':'in';render()">${L.mode==='in'?'Não tenho conta':'Já tenho conta'}</button></div>`}
+ <div class="acts"><button class="btn sm" onclick="entrar()">${L.mode==='in'?'Entrar':'Criar conta'}</button><button class="btn ghost sm" onclick="L.mode=L.mode==='in'?'up':'in';render()">${L.mode==='in'?'Não tenho conta':'Já tenho conta'}</button></div></div>`}
 async function entrar(){const email=v('em'),password=v('pw');if(!email||password.length<6)return say('Informe e-mail e senha de 6+ caracteres.');
  const r=L.mode==='in'?await db.auth.signInWithPassword({email,password}):await db.auth.signUp({email,password});
  if(r.error)return say(r.error.message==='Invalid login credentials'?'E-mail ou senha incorretos.':r.error.message);
@@ -162,9 +179,9 @@ async function loadPainel(){const{data:lj}=await db.from('lojistas').select('*')
  render()}
 async function loadProds(){const{data}=await db.from('produtos').select('*').eq('lojista_id',L.loja.id).order('categoria').order('nome');L.prods=data||[]}
 async function loadOrders(){const{data}=await db.from('pedidos').select('*, itens_pedido(*)').eq('lojista_id',L.loja.id).order('criado_em',{ascending:false}).limit(50);L.orders=data||[]}
-function criar(){return `<h2 style="margin:6px 0">Crie sua loja</h2><p class="note">Você pode mudar tudo depois.</p>
+function criar(){return `<div class="narrow"><h2 style="margin:6px 0">Crie sua loja</h2><p class="note">Você pode mudar tudo depois.</p>
  <label for="ln">Nome da loja</label><input id="ln"><label for="lk">Chave Pix (CPF, e-mail, telefone ou aleatória)</label><input id="lk"><label for="lt">Taxa de entrega (R$)</label><input id="lt" type="number" min="0" value="0"><label for="lh">Horário</label><input id="lh" placeholder="Seg a sáb, 10h às 20h">
- <div class="acts"><button class="btn sm" onclick="salvarLoja(true)">Criar loja</button></div>`}
+ <div class="acts"><button class="btn sm" onclick="salvarLoja(true)">Criar loja</button></div></div>`}
 async function salvarLoja(novo){const nome=v('ln');if(nome.length<2)return say('Informe o nome da loja.');
  const d={nome,chave_pix:v('lk')||null,taxa_entrega:+v('lt')||0,horario:v('lh')||null,link_cartao:novo?null:(v('lc')||null)};
  if(!novo){const{error}=await db.from('lojistas').update(d).eq('id',L.loja.id);if(error)return say(error.message);Object.assign(L.loja,d);return say('Salvo.')}
@@ -176,14 +193,14 @@ async function salvarLoja(novo){const nome=v('ln');if(nome.length<2)return say('
  say('Não foi possível gerar o link. Tente outro nome.')}
 const link=()=>location.origin+location.pathname+'?loja='+L.loja.slug;
 function painel(){if(!L.user)return auth();if(!L.loja)return criar();const t=L.tab;let b='';
- if(t==='ped')b=stats()+(L.orders.length?L.orders.map(o=>{const i=ST.indexOf(o.status),nx=ST[i+1];return `<div class="com"><div style="display:flex;justify-content:space-between;gap:8px"><b>#${o.numero} · ${E(o.cliente_nome)}</b><span class="pill ${o.pago?'ok':''}">${o.pago?'Pago':'A conferir'}</span></div>
+ if(t==='ped')b=stats()+(L.orders.length?'<div class="olist">'+L.orders.map(o=>{const i=ST.indexOf(o.status),nx=ST[i+1];return `<div class="com"><div style="display:flex;justify-content:space-between;gap:8px"><b>#${o.numero} · ${E(o.cliente_nome)}</b><span class="pill ${o.pago?'ok':''}">${o.pago?'Pago':'A conferir'}</span></div>
  <small style="color:var(--mute)">${new Date(o.criado_em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · ${o.tipo_entrega==='entrega'?'Entrega: '+E(o.endereco):'Retirada'} · ${o.forma_pagamento==='pix'?'Pix':'Cartão'} · ${R(o.total)}</small>
  <ul style="margin:8px 0;padding-left:18px">${o.itens_pedido.map(x=>`<li>${x.quantidade}× ${E(x.nome)}</li>`).join('')}</ul>${o.observacao?`<small>Obs.: ${E(o.observacao)}</small>`:''}
- <div class="acts">${o.pago?'':`<button class="btn sm" onclick="upd('${o.id}',{pago:true})">Marcar como pago</button>`}${nx?`<button class="btn ghost sm" onclick="upd('${o.id}',{status:'${nx}'})">${STN[nx]}</button>`:'<span class="pill ok">Entregue</span>'}<a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/55${o.cliente_telefone.replace(/\D/g,'')}?text=${encodeURIComponent('Oi, '+o.cliente_nome+'! Seu pedido #'+o.numero+' está: '+STN[o.status].toLowerCase()+'.')}">Chamar cliente</a></div></div>`}).join(''):'<p class="empty">Nenhum pedido ainda. Compartilhe o link da sua loja.</p>');
- if(t==='prod')b=`<div class="row blk"><b>Novo produto</b><label for="pn">Nome</label><input id="pn"><label for="pp">Preço (R$)</label><input id="pp" type="number" step="0.01" min="0" inputmode="decimal"><label for="pc">Categoria</label><input id="pc" placeholder="Ex.: Marmitas"><div class="acts"><button class="btn sm" onclick="addProd()">Adicionar produto</button></div></div>`+L.prods.map(p=>`<div class="row" style="${p.ativo?'':'opacity:.55'}"><div class="t"><b>${E(p.nome)}</b><small>${E(p.categoria)} · ${R(p.preco)}</small></div><button class="btn ghost sm" onclick="togProd('${p.id}',${!p.ativo})">${p.ativo?'Pausar':'Voltar'}</button><button class="btn ghost sm" aria-label="Excluir" onclick="delProd('${p.id}')">Excluir</button></div>`).join('');
- if(t==='cfg')b=`<div class="row blk"><b>Link da sua loja</b><div class="code" id="lk2">${E(link())}</div><div class="acts"><button class="btn sm" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('lk2').textContent);say('Link copiado')">Copiar link</button><a class="btn ghost sm" target="_blank" rel="noopener" href="${E(link())}">Abrir</a></div></div>
+ <div class="acts">${o.pago?'':`<button class="btn sm" onclick="upd('${o.id}',{pago:true})">Marcar como pago</button>`}${nx?`<button class="btn ghost sm" onclick="upd('${o.id}',{status:'${nx}'})">${STN[nx]}</button>`:'<span class="pill ok">Entregue</span>'}<a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/55${o.cliente_telefone.replace(/\D/g,'')}?text=${encodeURIComponent('Oi, '+o.cliente_nome+'! Seu pedido #'+o.numero+' está: '+STN[o.status].toLowerCase()+'.')}">Chamar cliente</a></div></div>`}).join('')+'</div>':'<p class="empty">Nenhum pedido ainda. Compartilhe o link da sua loja.</p>');
+ if(t==='prod')b=`<div class="row blk"><b>Novo produto</b><label for="pn">Nome</label><input id="pn"><label for="pp">Preço (R$)</label><input id="pp" type="number" step="0.01" min="0" inputmode="decimal"><label for="pc">Categoria</label><input id="pc" placeholder="Ex.: Marmitas"><div class="acts"><button class="btn sm" onclick="addProd()">Adicionar produto</button></div></div>`+'<div class="plist">'+L.prods.map(p=>`<div class="row" style="${p.ativo?'':'opacity:.55'}"><div class="t"><b>${E(p.nome)}</b><small>${E(p.categoria)} · ${R(p.preco)}</small></div><button class="btn ghost sm" onclick="togProd('${p.id}',${!p.ativo})">${p.ativo?'Pausar':'Voltar'}</button><button class="btn ghost sm" aria-label="Excluir" onclick="delProd('${p.id}')">Excluir</button></div>`).join('')+'</div>';
+ if(t==='cfg')b=`<div class="narrow"><div class="row blk"><b>Link da sua loja</b><div class="code" id="lk2">${E(link())}</div><div class="acts"><button class="btn sm" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('lk2').textContent);say('Link copiado')">Copiar link</button><a class="btn ghost sm" target="_blank" rel="noopener" href="${E(link())}">Abrir</a></div></div>
  <label for="ln">Nome da loja</label><input id="ln" value="${E(L.loja.nome)}"><label for="lk">Chave Pix</label><input id="lk" value="${E(L.loja.chave_pix||'')}"><label for="lt">Taxa de entrega (R$)</label><input id="lt" type="number" min="0" value="${L.loja.taxa_entrega}"><label for="lh">Horário</label><input id="lh" value="${E(L.loja.horario||'')}"><label for="lc">Link de pagamento por cartão (opcional)</label><input id="lc" value="${E(L.loja.link_cartao||'')}" placeholder="https://…">
- <div class="acts"><button class="btn sm" onclick="salvarLoja(false)">Salvar</button><button class="btn ghost sm" onclick="db.auth.signOut().then(()=>{L={tab:'ped',prods:[],orders:[],mode:'in'};render()})">Sair</button></div>`;
+ <div class="acts"><button class="btn sm" onclick="salvarLoja(false)">Salvar</button><button class="btn ghost sm" onclick="db.auth.signOut().then(()=>{L={tab:'ped',prods:[],orders:[],mode:'in'};render()})">Sair</button></div></div>`;
  const tabs=[['ped','Pedidos'],['prod','Produtos'],['cfg','Minha loja']];
  return `<div class="top"><span class="logo">feirinha</span></div><h2 style="margin:4px 0 14px;font-size:20px">${E(L.loja.nome)}</h2>${b}<nav class="nav">${tabs.map(([k,n])=>`<button class="${k===t?'on':''}" onclick="go({tab:'${k}'},L)">${n}</button>`).join('')}</nav>`}
 async function upd(id,d){const{error}=await db.from('pedidos').update(d).eq('id',id);if(error)return say(error.message);await loadOrders();render()}
